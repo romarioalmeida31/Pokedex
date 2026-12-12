@@ -397,20 +397,406 @@ h1 {
   background: var(--type-color);
 }
 
+.stats + h3 {
+  margin-top: 24px;
+}
+
 .stats__total {
   padding-top: 6px;
   border-top: 1px solid var(--bg);
 }
 
+/* ---------- Abas ---------- */
+.tabs {
+  display: flex;
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 20px;
+  border-radius: 999px;
+  background: rgb(18 1 54 / 8%);
+}
+
+.tabs__tab {
+  padding: 8px 18px;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.tabs__tab[aria-current='page'] {
+  color: #fff;
+  background: var(--ink);
+}
+
+.tabs__tab:focus-visible,
+.toggle:focus-visible,
+.quiz__option:focus-visible,
+.button:focus-visible,
+.evo__mon:focus-visible {
+  outline: 3px solid #ffcb05;
+  outline-offset: 2px;
+}
+
+.toggle {
+  width: auto;
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.toggle--on {
+  color: #fff;
+  background: #d62a4f;
+  border-color: #d62a4f;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Favoritos ---------- */
+.poke-card-wrap {
+  position: relative;
+  display: flex;
+}
+
+.poke-card-wrap .poke-card {
+  flex: 1;
+}
+
+.fav-button {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 75%);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+}
+
+.fav-button svg {
+  width: 20px;
+  height: 20px;
+  fill: transparent;
+  stroke: var(--ink);
+  stroke-width: 2;
+}
+
+.fav-button--on svg {
+  fill: #d62a4f;
+  stroke: #d62a4f;
+}
+
+.fav-button:hover {
+  transform: scale(1.12);
+}
+
+.fav-button:focus-visible {
+  outline: 3px solid #ffcb05;
+}
+
+.poke-card__fav {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.modal__fav {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+
+/* ---------- Fraquezas ---------- */
+.matchups {
+  display: grid;
+  gap: 10px;
+  margin: 0 0 24px;
+}
+
+.matchups__row {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.matchups dt {
+  font-size: 13px;
+  font-weight: 700;
+  padding-top: 2px;
+}
+
+.matchups__row--weak dt {
+  color: #c0392b;
+}
+
+.matchups__row--strong dt {
+  color: #1e8449;
+}
+
+.matchups__mult {
+  font-weight: 800;
+}
+
+.matchups dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+/* ---------- Evolução ---------- */
+.evo-chain {
+  display: flex;
+  justify-content: safe center; /* não corta o início quando há rolagem */
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+
+.evo {
+  display: flex;
+  align-items: center;
+}
+
+.evo__next {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.evo__branch {
+  display: flex;
+  align-items: center;
+}
+
+.evo__arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 52px;
+  font-size: 20px;
+  line-height: 1;
+  color: var(--muted);
+}
+
+.evo__arrow small {
+  font-size: 10px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.evo__mon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 84px;
+  padding: 4px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--ink);
+  border: 2px solid transparent;
+  border-radius: 14px;
+  background: var(--bg);
+  cursor: pointer;
+}
+
+.evo__mon img {
+  width: 64px;
+  height: 64px;
+  image-rendering: pixelated;
+}
+
+.evo__mon:not(:disabled):hover {
+  border-color: var(--type-color);
+}
+
+.evo__mon--current {
+  cursor: default;
+  border-color: var(--type-color);
+  background: color-mix(in srgb, var(--type-color) 20%, white);
+}
+
+/* ---------- Jogo ---------- */
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding-bottom: 24px;
+}
+
+.quiz__title {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: clamp(14px, 3.5vw, 22px);
+  text-align: center;
+}
+
+.quiz__score {
+  display: flex;
+  gap: 20px;
+  color: var(--muted);
+}
+
+.quiz__score strong {
+  color: var(--ink);
+}
+
+.quiz__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 360px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle, #fff 0 35%, #ffcb05 36% 100%);
+  box-shadow: inset 0 0 0 6px var(--ink);
+  transition: background 0.3s ease;
+}
+
+.quiz__stage--revealed {
+  background: radial-gradient(
+    circle,
+    #fff 0 35%,
+    color-mix(in srgb, var(--type-color) 70%, white) 36% 100%
+  );
+}
+
+.quiz__img {
+  width: 72%;
+  height: 72%;
+  object-fit: contain;
+  filter: brightness(0);
+  user-select: none;
+  transition: filter 0.4s ease;
+}
+
+.quiz__stage--revealed .quiz__img {
+  filter: brightness(1) drop-shadow(0 6px 8px rgb(0 0 0 / 25%));
+}
+
+.quiz__reveal {
+  position: absolute;
+  bottom: -12px;
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 999px;
+  color: #fff;
+  background: var(--ink);
+  white-space: nowrap;
+}
+
+.quiz__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: min(100%, 460px);
+  margin-top: 12px;
+}
+
+.quiz__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+  border: 2px solid var(--ink);
+  border-radius: 14px;
+  background: var(--card);
+  cursor: pointer;
+}
+
+.quiz__option:not(:disabled):hover {
+  background: #fff7d1;
+}
+
+.quiz__option:disabled {
+  cursor: default;
+  opacity: 0.55;
+}
+
+.quiz__option kbd {
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  font: inherit;
+  font-size: 12px;
+  border-radius: 6px;
+  background: var(--bg);
+}
+
+.quiz__option--right,
+.quiz__option--wrong {
+  opacity: 1 !important;
+  color: #fff;
+}
+
+.quiz__option--right {
+  background: #1e8449;
+  border-color: #1e8449;
+}
+
+.quiz__option--wrong {
+  background: #c0392b;
+  border-color: #c0392b;
+}
+
+.quiz__option--right kbd,
+.quiz__option--wrong kbd {
+  color: var(--ink);
+}
+
+.quiz__next:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+
+.quiz__hint {
+  margin: 0;
+  font-size: 13px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .poke-card,
-  .pokeball-spinner {
+  .pokeball-spinner,
+  .quiz__img,
+  .fav-button {
     transition: none;
     animation: none;
   }
 }
 
+@media (hover: none) {
+  .quiz__hint {
+    display: none;
+  }
+}
+
 @media (max-width: 480px) {
+  .evo__mon {
+    width: 68px;
+    font-size: 11px;
+  }
+
+  .evo__mon img {
+    width: 52px;
+    height: 52px;
+  }
+
+  .evo__arrow {
+    min-width: 40px;
+  }
+
   .poke-grid {
     gap: 10px;
   }

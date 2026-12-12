@@ -1,6 +1,6 @@
 # Pokedex
 
-Pokédex dos 151 Pokémon da primeira geração, com busca, filtro por tipo e tela de detalhes.
+Pokédex dos 151 Pokémon da primeira geração, com busca, filtros, favoritos, tela de detalhes e o jogo "Quem é esse Pokémon?".
 
 ## Tecnologias
 
@@ -23,9 +23,11 @@ npm run format   # Prettier
 - Lista dos 151 Pokémon, carregados em paralelo, com barra de progresso, tratamento de erro e botão para tentar de novo.
 - Os dados ficam em cache no `localStorage`, então as próximas visitas abrem na hora.
 - Busca por nome (parcial) ou número (`25` ou `#025`).
-- Filtro por tipo.
-- Clique em um card para abrir os detalhes: descrição, categoria, altura, peso, habilidades e atributos base. Para navegar entre os Pokémon, use as setas na tela ou do teclado; `Esc` fecha.
+- Filtro por tipo e por favoritos.
+- Favoritos: toque no ❤ do card ou do modal; ficam salvos no navegador.
+- Clique em um card para abrir os detalhes: descrição, categoria, altura, peso, habilidades, atributos base, fraquezas e resistências (incluindo 4×, ¼× e imunidades) e a cadeia de evolução com a condição de cada etapa (nível, pedra ou troca). Clique em uma evolução para ir até ela. Para navegar entre os Pokémon, use as setas na tela ou do teclado; `Esc` fecha.
 - Textos em pt-BR: as descrições, categorias e habilidades que a PokéAPI só oferece em inglês foram traduzidas em `src/data/pt-BR.js` (traduções livres, não oficiais).
+- Jogo **Quem é esse Pokémon?** (aba `#jogo`): adivinhe pela silhueta entre 4 opções, com placar, sequência e recorde salvo. Teclas 1–4 respondem e Enter avança.
 - Layout responsivo.
 
 ## Estrutura
@@ -38,11 +40,18 @@ src/
   components/
     PokemonCard.jsx          # card da grade
     PokemonModal.jsx         # tela de detalhes (<dialog> nativo)
+    EvolutionChain.jsx       # cadeia de evolução no modal
+    TypeMatchups.jsx         # fraquezas e resistências no modal
+    FavoriteButton.jsx       # botão de coração
     TypeBadge.jsx            # etiqueta colorida do tipo
+    WhoIsThat.jsx            # jogo "Quem é esse Pokémon?"
   hooks/
     usePokemon.js            # busca na PokéAPI (lista dos 151)
+    useFavorites.js          # favoritos salvos no localStorage
   utils/
     types.js                 # cores e nomes dos tipos, formatação
+    typeChart.js             # tabela de efetividade dos tipos
   data/
     pt-BR.js                 # traduções de descrições, categorias e habilidades
+    evolutions.js            # cadeias de evolução da 1ª geração
 ```

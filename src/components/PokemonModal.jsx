@@ -1,11 +1,23 @@
 import { useEffect, useRef } from 'react';
+import EvolutionChain from './EvolutionChain';
+import FavoriteButton from './FavoriteButton';
 import TypeBadge from './TypeBadge';
+import TypeMatchups from './TypeMatchups';
 import { ABILITIES, SPECIES } from '../data/pt-BR';
 import { STAT_LABELS, capitalize, formatId, typeStyle } from '../utils/types';
 
 const MAX_STAT = 255;
 
-export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
+export default function PokemonModal({
+  pokemon,
+  byId,
+  onSelect,
+  onClose,
+  onPrev,
+  onNext,
+  favorite,
+  onToggleFavorite,
+}) {
   const dialogRef = useRef(null);
 
   // Abre/fecha o <dialog> nativo (cuida de foco e da tecla Esc)
@@ -14,6 +26,12 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
     if (pokemon && !dialog.open) dialog.showModal();
     if (!pokemon && dialog.open) dialog.close();
   }, [pokemon]);
+
+  // Ao trocar de Pokémon (setas ou evolução), volta ao topo
+  const id = pokemon?.id;
+  useEffect(() => {
+    if (id != null) dialogRef.current.scrollTop = 0;
+  }, [id]);
 
   useEffect(() => {
     if (!pokemon) return;
@@ -49,6 +67,12 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
             >
               ×
             </button>
+            <FavoriteButton
+              className="modal__fav"
+              active={favorite}
+              onToggle={() => onToggleFavorite(pokemon.id)}
+              name={capitalize(pokemon.name)}
+            />
             <span className="modal__id">{formatId(pokemon.id)}</span>
             <h2 id="modal-title">{capitalize(pokemon.name)}</h2>
             <p className="modal__genus">{genus || ' '}</p>
@@ -129,6 +153,12 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
                 <span className="stats__value">{total}</span>
               </li>
             </ul>
+
+            <h3>Fraquezas e resistências</h3>
+            <TypeMatchups types={pokemon.types} />
+
+            <h3>Evolução</h3>
+            <EvolutionChain id={pokemon.id} byId={byId} onSelect={onSelect} />
           </div>
         </div>
       )}
