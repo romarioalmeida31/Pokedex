@@ -1,38 +1,423 @@
-body {
-  background: #f5f5f5da;
-  font-family: "Press Start 2P", cursive;
+:root {
+  --ink: #120136;
+  --bg: #f4f4f8;
+  --card: #fff;
+  --muted: #6b6880;
+  --radius: 18px;
+  --pixel: 'Press Start 2P', monospace;
+  font-family: 'Nunito', system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--bg);
 }
-.App {
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 16px;
+}
+
+/* ---------- Cabeçalho e filtros ---------- */
+.app__header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding: 32px 0 8px;
 }
 
 h1 {
-  font-family: "Press Start 2P", cursive;
-  font-size: 65px;
-  color: #120136;
+  font-family: var(--pixel);
+  font-size: clamp(32px, 8vw, 64px);
+  margin: 0 0 24px;
+  color: var(--ink);
+  text-shadow: 4px 4px 0 #ffcb05;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: center;
+  width: 100%;
 }
 
 .input {
-  all: unset;
-  font-family: "Press Start 2P", cursive;
-  width: 300px;
-  height: 25px;
-  margin: 15px;
-  padding: 15px;
-  border: 1px solid #120136;
-  border-radius: 20px;
+  font: inherit;
+  font-size: 16px;
+  color: var(--ink);
+  background: var(--card);
+  width: min(100%, 300px);
+  padding: 12px 18px;
+  border: 2px solid var(--ink);
+  border-radius: 999px;
+  outline: none;
 }
 
-.poke-container {
+.input:focus-visible {
+  box-shadow: 0 0 0 4px #ffcb05;
+}
+
+.results-count {
+  text-align: center;
+  color: var(--muted);
+  margin: 8px 0 20px;
+}
+
+/* ---------- Grade de cards ---------- */
+.poke-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 16px;
+  padding-bottom: 32px;
+}
+
+.poke-card {
+  position: relative;
   display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 12px 18px;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  border-radius: var(--radius);
+  background: linear-gradient(
+    180deg,
+    color-mix(in srgb, var(--type-color) 30%, white) 0%,
+    var(--card) 75%
+  );
+  box-shadow: 0 2px 6px rgb(18 1 54 / 8%);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.poke-card:hover,
+.poke-card:focus-visible {
+  transform: translateY(-4px);
+  box-shadow: 0 10px 20px rgb(18 1 54 / 15%);
+  outline: none;
+}
+
+.poke-card:focus-visible {
+  box-shadow: 0 0 0 3px var(--type-color);
+}
+
+.poke-card__id {
+  align-self: flex-end;
+  font-family: var(--pixel);
+  font-size: 10px;
+  padding: 4px 8px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 70%);
+}
+
+.poke-card__img {
+  width: 120px;
+  height: 120px;
+  object-fit: contain;
+  filter: drop-shadow(0 4px 4px rgb(0 0 0 / 15%));
+}
+
+.poke-card__name {
+  font-weight: 800;
+  font-size: 18px;
+}
+
+.poke-card__types {
+  display: flex;
+  gap: 6px;
   justify-content: center;
-  align-items: flex-start;
-  align-content: flex-start;
-  width: 100%;
-  height: calc(100vh - 75px);
+}
+
+.type-badge {
+  font-size: 12px;
+  font-weight: 700;
+  color: #fff;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--type-color);
+  text-shadow: 0 1px 1px rgb(0 0 0 / 35%);
+}
+
+/* ---------- Estados (carregando / erro / vazio) ---------- */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 48px 0;
+  text-align: center;
+  color: var(--muted);
+}
+
+.status progress {
+  width: min(100%, 300px);
+  accent-color: #e3350d;
+}
+
+.button {
+  font: inherit;
+  font-weight: 700;
+  color: #fff;
+  background: var(--ink);
+  border: none;
+  border-radius: 999px;
+  padding: 10px 22px;
+  cursor: pointer;
+}
+
+.pokeball-spinner {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 5px solid var(--ink);
+  background: linear-gradient(
+    180deg,
+    #e3350d 0 45%,
+    var(--ink) 45% 55%,
+    #fff 55% 100%
+  );
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.app__footer {
+  margin-top: auto;
+  padding: 24px 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--muted);
+}
+
+.app__footer a {
+  color: inherit;
+}
+
+/* ---------- Modal de detalhes ---------- */
+.modal {
+  width: min(92vw, 460px);
+  max-height: 92vh;
+  padding: 0;
+  border: none;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--card);
+  box-shadow: 0 20px 60px rgb(0 0 0 / 30%);
+}
+
+.modal::backdrop {
+  background: rgb(18 1 54 / 55%);
+  backdrop-filter: blur(2px);
+}
+
+.modal__hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 24px 0;
+  background: linear-gradient(
+    180deg,
+    var(--type-color),
+    color-mix(in srgb, var(--type-color) 35%, white)
+  );
+  color: #fff;
+  text-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+}
+
+.modal__hero h2 {
+  margin: 4px 0 0;
+  font-size: 28px;
+  font-weight: 800;
+}
+
+.modal__id {
+  font-family: var(--pixel);
+  font-size: 12px;
+}
+
+.modal__genus {
+  margin: 2px 0 10px;
+  font-size: 14px;
+}
+
+.modal__img {
+  width: 200px;
+  height: 200px;
+  object-fit: contain;
+  margin-bottom: -24px;
+  filter: drop-shadow(0 8px 8px rgb(0 0 0 / 25%));
+}
+
+.modal__close,
+.modal__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  font-size: 28px;
+  line-height: 1;
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  background: rgb(0 0 0 / 20%);
+  cursor: pointer;
+}
+
+.modal__close {
+  top: 12px;
+  right: 12px;
+}
+
+.modal__nav {
+  top: 60%;
+}
+
+.modal__nav--prev {
+  left: 12px;
+}
+
+.modal__nav--next {
+  right: 12px;
+}
+
+.modal__nav:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.modal__close:hover,
+.modal__nav:not(:disabled):hover {
+  background: rgb(0 0 0 / 35%);
+}
+
+.modal__body {
+  padding: 36px 24px 24px;
+}
+
+.modal__desc {
+  margin: 0 0 20px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.modal__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 20px;
+}
+
+.modal__facts div {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+
+.modal__facts div:last-child {
+  grid-column: 1 / -1;
+}
+
+.modal__facts dt {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.modal__facts dd {
+  margin: 2px 0 0;
+  font-weight: 700;
+}
+
+.modal h3 {
+  margin: 0 0 12px;
+  font-size: 16px;
+}
+
+.stats {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+
+.stats li {
+  display: grid;
+  grid-template-columns: 90px 36px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+}
+
+.stats__label {
+  color: var(--muted);
+}
+
+.stats__value {
+  font-weight: 800;
+  text-align: right;
+}
+
+.stats__bar {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--bg);
+  overflow: hidden;
+}
+
+.stats__bar span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--type-color);
+}
+
+.stats__total {
+  padding-top: 6px;
+  border-top: 1px solid var(--bg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .poke-card,
+  .pokeball-spinner {
+    transition: none;
+    animation: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .poke-grid {
+    gap: 10px;
+  }
+
+  .poke-card__img {
+    width: 96px;
+    height: 96px;
+  }
+
+  .poke-card__name {
+    font-size: 16px;
+  }
 }
