@@ -1,9 +1,9 @@
-import { typeInfo } from '../utils/types';
+import { typeInfo, typeStyle } from '../utils/types';
 
 export default function TypeBadge({ type }) {
-  const { color, label } = typeInfo(type);
+  const { label } = typeInfo(type);
   return (
-    <span className="type-badge" style={{ '--type-color': color }}>
+    <span className="type-badge" style={typeStyle(type)}>
       {label}
     </span>
   );

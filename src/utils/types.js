@@ -20,9 +20,36 @@ export const TYPES = {
   fairy: { color: '#d685ad', label: 'Fada' },
 };
 
-const FALLBACK = { color: '#999', label: '?' };
+const INK = '#120136';
 
-export const typeInfo = (type) => TYPES[type] ?? { ...FALLBACK, label: type };
+// Luminância relativa (WCAG) de uma cor #rrggbb
+const luminance = (hex) => {
+  const [r, g, b] = [1, 3, 5].map((i) => {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+  });
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+};
+
+const contrast = (a, b) => {
+  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
+  return (hi + 0.05) / (lo + 0.05);
+};
+
+// Texto branco ou escuro, o que tiver mais contraste com a cor do tipo
+const textOn = (bg) =>
+  contrast(bg, '#ffffff') >= contrast(bg, INK) ? '#fff' : INK;
+
+export const typeInfo = (type) => {
+  const { color, label } = TYPES[type] ?? { color: '#999999', label: type };
+  return { color, label, text: textOn(color) };
+};
+
+// Variáveis CSS usadas por cards, etiquetas e modal
+export const typeStyle = (type) => {
+  const { color, text } = typeInfo(type);
+  return { '--type-color': color, '--type-text': text };
+};
 
 export const STAT_LABELS = {
   hp: 'HP',

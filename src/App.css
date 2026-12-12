@@ -148,11 +148,10 @@ h1 {
 .type-badge {
   font-size: 12px;
   font-weight: 700;
-  color: #fff;
+  color: var(--type-text);
   padding: 3px 10px;
   border-radius: 999px;
   background: var(--type-color);
-  text-shadow: 0 1px 1px rgb(0 0 0 / 35%);
 }
 
 /* ---------- Estados (carregando / erro / vazio) ---------- */
@@ -239,11 +238,10 @@ h1 {
   padding: 24px 24px 0;
   background: linear-gradient(
     180deg,
-    var(--type-color),
+    var(--type-color) 55%,
     color-mix(in srgb, var(--type-color) 35%, white)
   );
-  color: #fff;
-  text-shadow: 0 1px 2px rgb(0 0 0 / 30%);
+  color: var(--type-text);
 }
 
 .modal__hero h2 {
@@ -255,6 +253,11 @@ h1 {
 .modal__id {
   font-family: var(--pixel);
   font-size: 12px;
+}
+
+.modal__hero .type-badge {
+  /* contorno para a etiqueta não sumir no fundo da mesma cor */
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--type-text) 55%, transparent);
 }
 
 .modal__genus {
@@ -279,10 +282,10 @@ h1 {
   height: 40px;
   font-size: 28px;
   line-height: 1;
-  color: #fff;
+  color: var(--type-text);
   border: none;
   border-radius: 50%;
-  background: rgb(0 0 0 / 20%);
+  background: color-mix(in srgb, var(--type-text) 18%, transparent);
   cursor: pointer;
 }
 
@@ -310,7 +313,7 @@ h1 {
 
 .modal__close:hover,
 .modal__nav:not(:disabled):hover {
-  background: rgb(0 0 0 / 35%);
+  background: color-mix(in srgb, var(--type-text) 30%, transparent);
 }
 
 .modal__body {

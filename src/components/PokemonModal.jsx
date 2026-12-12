@@ -1,13 +1,12 @@
 import { useEffect, useRef } from 'react';
 import TypeBadge from './TypeBadge';
-import { useSpecies } from '../hooks/usePokemon';
-import { STAT_LABELS, capitalize, formatId, typeInfo } from '../utils/types';
+import { ABILITIES, SPECIES } from '../data/pt-BR';
+import { STAT_LABELS, capitalize, formatId, typeStyle } from '../utils/types';
 
 const MAX_STAT = 255;
 
 export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
   const dialogRef = useRef(null);
-  const species = useSpecies(pokemon?.id);
 
   // Abre/fecha o <dialog> nativo (cuida de foco e da tecla Esc)
   useEffect(() => {
@@ -26,6 +25,7 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
     return () => window.removeEventListener('keydown', onKey);
   }, [pokemon, onPrev, onNext]);
 
+  const [genus, description] = SPECIES[pokemon?.id] ?? [];
   const total = pokemon?.stats.reduce((sum, s) => sum + s.value, 0);
 
   return (
@@ -35,7 +35,7 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
       onClose={onClose}
       // clique no fundo escuro fecha
       onClick={(e) => e.target === dialogRef.current && onClose()}
-      style={pokemon && { '--type-color': typeInfo(pokemon.types[0]).color }}
+      style={pokemon && typeStyle(pokemon.types[0])}
       aria-labelledby="modal-title"
     >
       {pokemon && (
@@ -51,7 +51,7 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
             </button>
             <span className="modal__id">{formatId(pokemon.id)}</span>
             <h2 id="modal-title">{capitalize(pokemon.name)}</h2>
-            <p className="modal__genus">{species.data?.genus || ' '}</p>
+            <p className="modal__genus">{genus || ' '}</p>
             <div className="poke-card__types">
               {pokemon.types.map((t) => (
                 <TypeBadge key={t} type={t} />
@@ -85,11 +85,7 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
           </header>
 
           <div className="modal__body">
-            <p className="modal__desc">
-              {species.error
-                ? 'Não foi possível carregar a descrição.'
-                : species.data?.description || 'Carregando…'}
-            </p>
+            {description && <p className="modal__desc">{description}</p>}
 
             <dl className="modal__facts">
               <div>
@@ -106,7 +102,8 @@ export default function PokemonModal({ pokemon, onClose, onPrev, onNext }) {
                   {pokemon.abilities
                     .map(
                       (a) =>
-                        capitalize(a.name.replace('-', ' ')) +
+                        (ABILITIES[a.name] ??
+                          capitalize(a.name.replaceAll('-', ' '))) +
                         (a.hidden ? ' (oculta)' : ''),
                     )
                     .join(', ')}

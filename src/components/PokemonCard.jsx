@@ -1,5 +1,5 @@
 import TypeBadge from './TypeBadge';
-import { capitalize, formatId, typeInfo } from '../utils/types';
+import { capitalize, formatId, typeStyle } from '../utils/types';
 
 export default function PokemonCard({ pokemon, onSelect }) {
   const { id, name, types, image } = pokemon;
@@ -8,7 +8,7 @@ export default function PokemonCard({ pokemon, onSelect }) {
     <button
       type="button"
       className="poke-card"
-      style={{ '--type-color': typeInfo(types[0]).color }}
+      style={typeStyle(types[0])}
       onClick={() => onSelect(pokemon)}
       aria-label={`Ver detalhes de ${capitalize(name)}`}
     >

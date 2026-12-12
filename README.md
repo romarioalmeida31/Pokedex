@@ -25,6 +25,7 @@ npm run format   # Prettier
 - Busca por nome (parcial) ou número (`25` ou `#025`).
 - Filtro por tipo.
 - Clique em um card para abrir os detalhes: descrição, categoria, altura, peso, habilidades e atributos base. Para navegar entre os Pokémon, use as setas na tela ou do teclado; `Esc` fecha.
+- Textos em pt-BR: as descrições, categorias e habilidades que a PokéAPI só oferece em inglês foram traduzidas em `src/data/pt-BR.js` (traduções livres, não oficiais).
 - Layout responsivo.
 
 ## Estrutura
@@ -39,7 +40,9 @@ src/
     PokemonModal.jsx         # tela de detalhes (<dialog> nativo)
     TypeBadge.jsx            # etiqueta colorida do tipo
   hooks/
-    usePokemon.js            # busca na PokéAPI (lista + espécie)
+    usePokemon.js            # busca na PokéAPI (lista dos 151)
   utils/
     types.js                 # cores e nomes dos tipos, formatação
+  data/
+    pt-BR.js                 # traduções de descrições, categorias e habilidades
 ```
