@@ -1,38 +1,988 @@
-body {
-  background: #f5f5f5da;
-  font-family: "Press Start 2P", cursive;
+/* =========================================================
+   Pokedex: visual de console 16-bit
+   - paleta limitada, sem cantos arredondados, sombras duras
+   - bordas de pixel feitas com box-shadow (cantos "mordidos")
+   - sprites em escala inteira com image-rendering: pixelated
+   ========================================================= */
+
+:root {
+  --ink: #1a1830;
+  --cobalt: #2c3d94;
+  --cobalt-2: #34479f;
+  --frame: #cfcbe0;
+  --frame-hi: #f2f0fa;
+  --frame-lo: #8f8aa8;
+  --screen: #fbfbff;
+  --gold: #f8c030;
+  --cherry: #d8344a;
+  --leaf: #2f8a3e;
+  --muted: #5c5878;
+
+  --px: 4px; /* tamanho do "pixel" das bordas */
+  --pixel: 'Press Start 2P', monospace;
+  --body: 'DotGothic16', monospace;
+
+  font-family: var(--body);
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--ink);
 }
-.App {
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  /* pontilhado (dither) 2×2 em dois tons de cobalto */
+  background: repeating-conic-gradient(
+      var(--cobalt) 0 25%,
+      var(--cobalt-2) 0 50%
+    )
+    0 0 / 4px 4px;
+}
+
+/* linhas de varredura de TV de tubo, bem sutis */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    rgb(0 0 0 / 7%) 2px 3px
+  );
+  z-index: 10;
+}
+
+.pixelated {
+  image-rendering: pixelated;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- Borda de pixel reutilizável ---------- */
+.input,
+.tabs,
+.poke-card,
+.modal,
+.button,
+.quiz__option,
+.quiz__stage,
+.evo__mon,
+.status progress {
+  --edge: var(--ink);
+  box-shadow:
+    0 calc(var(--px) * -1) 0 0 var(--edge),
+    0 var(--px) 0 0 var(--edge),
+    calc(var(--px) * -1) 0 0 0 var(--edge),
+    var(--px) 0 0 0 var(--edge);
+}
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* ---------- Cabeçalho ---------- */
+.app__header {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  padding: 40px 0 12px;
 }
 
 h1 {
-  font-family: "Press Start 2P", cursive;
-  font-size: 65px;
-  color: #120136;
+  margin: 0 0 28px;
+  font-family: var(--pixel);
+  font-size: clamp(32px, 8vw, 64px);
+  font-weight: 400;
+  line-height: 1;
+  color: var(--gold);
+  /* sombra em degraus: cereja e depois contorno */
+  text-shadow:
+    4px 4px 0 var(--cherry),
+    8px 8px 0 var(--ink);
+}
+
+.tabs {
+  display: flex;
+  margin-bottom: 28px;
+  background: var(--ink);
+}
+
+.tabs__tab {
+  padding: 10px 16px;
+  font-family: var(--pixel);
+  font-size: 11px;
+  line-height: 1.4;
+  color: var(--frame);
+  text-decoration: none;
+}
+
+.tabs__tab:hover {
+  color: var(--screen);
+}
+
+.tabs__tab[aria-current='page'] {
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  justify-content: center;
+  width: 100%;
 }
 
 .input {
-  all: unset;
-  font-family: "Press Start 2P", cursive;
-  width: 300px;
-  height: 25px;
-  margin: 15px;
-  padding: 15px;
-  border: 1px solid #120136;
-  border-radius: 20px;
+  width: min(100%, 300px);
+  margin: var(--px);
+  padding: 10px 14px;
+  font: inherit;
+  font-size: 18px;
+  color: var(--ink);
+  background: var(--screen);
+  border: none;
+  border-radius: 0;
+  outline: none;
+  appearance: none;
 }
 
-.poke-container {
+.input::placeholder {
+  color: var(--muted);
+}
+
+select.input {
+  padding-right: 40px;
+  cursor: pointer;
+  /* setinha de pixel */
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 5 3' shape-rendering='crispEdges'%3E%3Cpath fill='%231a1830' d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 14px center;
+  background-size: 15px 9px;
+}
+
+.input:focus-visible,
+.button:focus-visible,
+.quiz__option:focus-visible,
+.evo__mon:focus-visible,
+.poke-card:focus-visible {
+  --edge: var(--gold);
+}
+
+.tabs__tab:focus-visible,
+.fav-button:focus-visible,
+.modal__close:focus-visible,
+.modal__nav:focus-visible {
+  outline: var(--px) solid var(--gold);
+  outline-offset: 0;
+}
+
+.toggle {
+  width: auto;
+  cursor: pointer;
+}
+
+.toggle--on {
+  color: var(--screen);
+  background: var(--cherry);
+}
+
+.results-count {
+  margin: 12px 0 24px;
+  text-align: center;
+  color: var(--frame-hi);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- Grade de cartuchos ---------- */
+.poke-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(156px, 1fr));
+  gap: 24px 20px;
+  padding: 0 var(--px) 40px;
+}
+
+.poke-card-wrap {
+  position: relative;
+  display: flex;
+  min-width: 0; /* não deixa o card passar da largura da coluna */
+}
+
+.poke-card {
+  --tint: color-mix(in srgb, var(--type-color) 45%, var(--screen));
+  --tint-2: color-mix(in srgb, var(--type-color) 30%, var(--screen));
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 6px 14px;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  border: none;
+  /* janela de LCD pontilhada na cor do tipo, com a parte de baixo lisa */
+  background:
+    linear-gradient(to bottom, transparent 0 128px, var(--screen) 128px),
+    repeating-conic-gradient(var(--tint) 0 25%, var(--tint-2) 0 50%) 0 0 / 4px
+      4px;
+  filter: drop-shadow(6px 6px 0 rgb(10 8 40 / 45%));
+}
+
+.poke-card:hover {
+  --edge: var(--gold);
+  transform: translateY(-4px);
+}
+
+.poke-card__id {
+  align-self: flex-end;
+  padding: 4px 6px;
+  font-family: var(--pixel);
+  font-size: 9px;
+  color: var(--screen);
+  background: var(--ink);
+}
+
+.poke-card__img {
+  width: 96px;
+  height: 96px;
+  margin-top: -6px;
+}
+
+.poke-card__name {
+  font-size: 19px;
+  line-height: 1.2;
+}
+
+.poke-card__types {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
   justify-content: center;
-  align-items: flex-start;
-  align-content: flex-start;
-  width: 100%;
-  height: calc(100vh - 75px);
+  gap: 6px;
+}
+
+.type-badge {
+  padding: 1px 7px;
+  font-size: 14px;
+  color: var(--type-text);
+  background: var(--type-color);
+  box-shadow:
+    0 -2px 0 0 var(--ink),
+    0 2px 0 0 var(--ink),
+    -2px 0 0 0 var(--ink),
+    2px 0 0 0 var(--ink);
+  margin: 2px;
+}
+
+/* ---------- Favoritos (coração de pixel) ---------- */
+.fav-button {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fav-button svg {
+  width: 21px;
+  height: 18px;
+  fill: var(--frame-lo);
+  filter: drop-shadow(2px 2px 0 var(--ink));
+}
+
+.fav-button:hover svg {
+  fill: var(--muted);
+}
+
+.fav-button--on svg,
+.fav-button--on:hover svg {
+  fill: var(--cherry);
+}
+
+.poke-card__fav {
+  position: absolute;
+  top: 4px;
+  left: 4px;
+}
+
+/* ---------- Estados: carregando / erro / vazio ---------- */
+.status {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 56px 0;
+  text-align: center;
+  color: var(--frame-hi);
+}
+
+.status progress {
+  width: min(100%, 300px);
+  height: 20px;
+  margin: var(--px);
+  border: none;
+  appearance: none;
+  background: var(--screen);
+}
+
+/* barra segmentada */
+.status progress::-webkit-progress-bar {
+  background: var(--screen);
+}
+
+.status progress::-webkit-progress-value {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--gold) 0 12px,
+    transparent 12px 16px
+  );
+}
+
+.status progress::-moz-progress-bar {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--gold) 0 12px,
+    transparent 12px 16px
+  );
+}
+
+.button {
+  margin: var(--px);
+  padding: 12px 20px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--gold);
+  border: none;
+  cursor: pointer;
+}
+
+.button:not(:disabled):active {
+  transform: translateY(2px);
+}
+
+/* Pokébola de pixel girando em passos */
+.pokeball-spinner {
+  width: 48px;
+  height: 48px;
+  background:
+    linear-gradient(var(--ink) 0 0) center / 16px 16px no-repeat,
+    linear-gradient(
+      to bottom,
+      var(--cherry) 0 40%,
+      var(--ink) 40% 60%,
+      var(--screen) 60%
+    );
+  box-shadow:
+    0 -4px 0 0 var(--ink),
+    0 4px 0 0 var(--ink),
+    -4px 0 0 0 var(--ink),
+    4px 0 0 0 var(--ink);
+  animation: spin 0.8s steps(4) infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.app__footer {
+  margin-top: auto;
+  padding: 24px 0 32px;
+  text-align: center;
+  font-size: 15px;
+  color: var(--frame);
+}
+
+.app__footer a {
+  color: var(--gold);
+}
+
+/* ---------- Tela de detalhes ---------- */
+.modal {
+  width: min(92vw, 480px);
+  max-height: 92vh;
+  padding: 0;
+  margin: auto;
+  border: none;
+  color: var(--ink);
+  background: var(--screen);
+  overflow-y: auto;
+}
+
+.modal::backdrop {
+  background: repeating-conic-gradient(
+      rgb(26 24 48 / 80%) 0 25%,
+      rgb(26 24 48 / 60%) 0 50%
+    )
+    0 0 / 4px 4px;
+}
+
+.modal__hero {
+  --tint: var(--type-color);
+  --tint-2: color-mix(in srgb, var(--type-color) 85%, var(--screen));
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 24px 24px 8px;
+  color: var(--type-text);
+  background: repeating-conic-gradient(var(--tint) 0 25%, var(--tint-2) 0 50%) 0
+    0 / 4px 4px;
+  border-bottom: var(--px) solid var(--ink);
+}
+
+.modal__hero h2 {
+  margin: 10px 0 4px;
+  font-family: var(--pixel);
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.modal__id {
+  padding: 4px 6px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  color: var(--screen);
+  background: var(--ink);
+}
+
+.modal__genus {
+  margin: 0 0 10px;
+  font-size: 17px;
+}
+
+.modal__hero .type-badge {
+  /* contorno para a etiqueta não sumir no fundo da mesma cor */
+  outline: 2px solid var(--screen);
+  outline-offset: 2px;
+}
+
+.modal__img {
+  width: 192px;
+  height: 192px;
+}
+
+.modal__close,
+.modal__nav {
+  position: absolute;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  font-family: var(--pixel);
+  font-size: 14px;
+  color: var(--screen);
+  background: var(--ink);
+  border: none;
+  cursor: pointer;
+}
+
+.modal__close {
+  top: 12px;
+  right: 12px;
+}
+
+.modal__fav {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+}
+
+.modal__nav {
+  top: 62%;
+}
+
+.modal__nav--prev {
+  left: 12px;
+}
+
+.modal__nav--next {
+  right: 12px;
+}
+
+.modal__nav:disabled {
+  opacity: 0.25;
+  cursor: default;
+}
+
+.modal__close:hover,
+.modal__nav:not(:disabled):hover {
+  color: var(--ink);
+  background: var(--gold);
+}
+
+.modal__body {
+  padding: 24px 24px 28px;
+}
+
+/* caixa de diálogo de RPG, com o texto sendo digitado */
+.modal__desc {
+  position: relative;
+  min-height: 5.6em;
+  margin: 0 0 24px;
+  padding: 12px 16px 20px;
+  font-size: 18px;
+  line-height: 1.4;
+  color: var(--screen);
+  background: var(--ink);
+  outline: 2px solid var(--frame);
+  outline-offset: -6px;
+  cursor: pointer;
+}
+
+.modal__desc--done {
+  cursor: default;
+}
+
+.modal__desc--done::after {
+  content: '';
+  position: absolute;
+  right: 14px;
+  bottom: 10px;
+  border: 6px solid transparent;
+  border-top: 6px solid var(--gold);
+  border-bottom: 0;
+  animation: blink 1s steps(1) infinite;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0;
+  }
+}
+
+.modal__facts {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin: 0 0 24px;
+}
+
+.modal__facts div {
+  padding: 8px 12px;
+  background: var(--frame-hi);
+  border-left: var(--px) solid var(--frame-lo);
+}
+
+.modal__facts div:last-child {
+  grid-column: 1 / -1;
+}
+
+.modal__facts dt {
+  font-size: 15px;
+  color: var(--muted);
+}
+
+.modal__facts dd {
+  margin: 0;
+}
+
+.modal h3 {
+  margin: 0 0 14px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.4;
+}
+
+.stats + h3,
+.matchups + h3 {
+  margin-top: 28px;
+}
+
+.stats {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.stats li {
+  display: grid;
+  grid-template-columns: 96px 40px 1fr;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+
+.stats__label {
+  color: var(--muted);
+}
+
+.stats__value {
+  text-align: right;
+}
+
+/* barras segmentadas */
+.stats__bar {
+  height: 12px;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--frame) 0 6px,
+    transparent 6px 8px
+  );
+}
+
+.stats__bar span {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(
+    90deg,
+    var(--type-color) 0 6px,
+    transparent 6px 8px
+  );
+  filter: drop-shadow(0 2px 0 rgb(26 24 48 / 35%));
+}
+
+.stats__total {
+  padding-top: 8px;
+  border-top: 2px dashed var(--frame);
+}
+
+/* ---------- Fraquezas ---------- */
+.matchups {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+}
+
+.matchups__row {
+  display: grid;
+  grid-template-columns: 132px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+.matchups dt {
+  padding-top: 2px;
+  font-size: 15px;
+}
+
+.matchups__row--weak dt {
+  color: #b02a3c;
+}
+
+.matchups__row--strong dt {
+  color: var(--leaf);
+}
+
+.matchups dd {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+}
+
+/* ---------- Evolução ---------- */
+.evo-chain {
+  display: flex;
+  justify-content: safe center; /* não corta o início quando há rolagem */
+  overflow-x: auto;
+  padding: var(--px);
+}
+
+.evo {
+  display: flex;
+  align-items: center;
+}
+
+.evo__next {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.evo__branch {
+  display: flex;
+  align-items: center;
+}
+
+.evo__arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 56px;
+  padding: 0 6px;
+  font-family: var(--pixel);
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.evo__arrow small {
+  margin-bottom: 4px;
+  font-family: var(--body);
+  font-size: 13px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.evo__mon {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 96px;
+  margin: var(--px);
+  padding: 2px 2px 6px;
+  font: inherit;
+  font-size: 14px;
+  color: var(--ink);
+  background: var(--frame-hi);
+  border: none;
+  cursor: pointer;
+}
+
+.evo__mon img {
+  width: 72px;
+  height: 72px;
+  image-rendering: pixelated;
+}
+
+.evo__mon:not(:disabled):hover {
+  --edge: var(--gold);
+}
+
+.evo__mon--current {
+  cursor: default;
+  background: color-mix(in srgb, var(--type-color) 35%, var(--screen));
+}
+
+/* ---------- Jogo ---------- */
+.quiz {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 28px;
+}
+
+.quiz__title {
+  margin: 0;
+  font-family: var(--pixel);
+  font-size: clamp(14px, 3.5vw, 22px);
+  font-weight: 400;
+  text-align: center;
+  color: var(--screen);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.quiz__score {
+  display: flex;
+  gap: 24px;
+  color: var(--frame);
+}
+
+.quiz__score strong {
+  font-family: var(--pixel);
+  font-size: 13px;
+  color: var(--gold);
+}
+
+/* "tela de TV" pontilhada */
+.quiz__stage {
+  --tint: #c9d2f2;
+  --tint-2: #b6c1ea;
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(100%, 360px);
+  aspect-ratio: 4 / 3;
+  margin: var(--px);
+  background: repeating-conic-gradient(var(--tint) 0 25%, var(--tint-2) 0 50%) 0
+    0 / 4px 4px;
+  filter: drop-shadow(6px 6px 0 rgb(10 8 40 / 45%));
+}
+
+.quiz__stage--revealed {
+  --tint: color-mix(in srgb, var(--type-color) 55%, var(--screen));
+  --tint-2: color-mix(in srgb, var(--type-color) 40%, var(--screen));
+}
+
+.quiz__img {
+  width: 288px;
+  height: 288px;
+  max-width: 100%;
+  object-fit: contain;
+  filter: brightness(0);
+  user-select: none;
+}
+
+.quiz__stage--revealed .quiz__img {
+  filter: none;
+}
+
+.quiz__reveal {
+  position: absolute;
+  bottom: -18px;
+  margin: 0;
+  padding: 6px 14px;
+  font-size: 17px;
+  color: var(--screen);
+  background: var(--ink);
+  white-space: nowrap;
+}
+
+.quiz__options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  width: min(100%, 480px);
+  margin-top: 16px;
+}
+
+.quiz__option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: var(--px);
+  padding: 10px 12px;
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  background: var(--screen);
+  border: none;
+  cursor: pointer;
+}
+
+.quiz__option:not(:disabled):hover {
+  background: #fff3c4;
+}
+
+.quiz__option:disabled {
+  cursor: default;
+  color: var(--muted);
+  background: var(--frame);
+}
+
+.quiz__option kbd {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  font-family: var(--pixel);
+  font-size: 10px;
+  color: var(--screen);
+  background: var(--ink);
+}
+
+.quiz__option--right,
+.quiz__option--wrong {
+  color: var(--screen) !important;
+}
+
+.quiz__option--right {
+  background: var(--leaf) !important;
+}
+
+.quiz__option--wrong {
+  background: #b02a3c !important;
+}
+
+.quiz__next:disabled {
+  color: var(--frame-hi);
+  background: var(--frame-lo);
+  cursor: default;
+}
+
+.quiz__hint {
+  margin: 0;
+  font-size: 15px;
+  color: var(--frame);
+}
+
+@media (hover: none) {
+  .quiz__hint {
+    display: none;
+  }
+}
+
+/* ---------- Telas pequenas ---------- */
+@media (max-width: 480px) {
+  :root {
+    font-size: 17px;
+  }
+
+  .app {
+    padding: 0 14px;
+  }
+
+  .tabs__tab {
+    padding: 10px 10px;
+    font-size: 9px;
+  }
+
+  .poke-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px 16px;
+  }
+
+  .modal__body {
+    padding: 20px 16px 24px;
+  }
+
+  .matchups__row {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+
+  .evo__mon {
+    width: 68px;
+    font-size: 12px;
+  }
+
+  .evo__mon img {
+    width: 56px;
+    height: 56px;
+  }
+
+  .evo__arrow {
+    min-width: 44px;
+  }
+
+  .quiz__img {
+    width: 192px;
+    height: 192px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pokeball-spinner,
+  .modal__desc--done::after {
+    animation: none;
+  }
+
+  .poke-card:hover {
+    transform: none;
+  }
 }
