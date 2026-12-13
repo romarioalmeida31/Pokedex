@@ -4,7 +4,14 @@ import FavoriteButton from './FavoriteButton';
 import TypeBadge from './TypeBadge';
 import TypeMatchups from './TypeMatchups';
 import { ABILITIES, SPECIES } from '../data/pt-BR';
-import { STAT_LABELS, capitalize, formatId, typeStyle } from '../utils/types';
+import { useTypewriter } from '../hooks/useTypewriter';
+import {
+  STAT_LABELS,
+  capitalize,
+  pokeName,
+  formatId,
+  typeStyle,
+} from '../utils/types';
 
 const MAX_STAT = 255;
 
@@ -44,6 +51,7 @@ export default function PokemonModal({
   }, [pokemon, onPrev, onNext]);
 
   const [genus, description] = SPECIES[pokemon?.id] ?? [];
+  const typed = useTypewriter(description ?? '');
   const total = pokemon?.stats.reduce((sum, s) => sum + s.value, 0);
 
   return (
@@ -71,10 +79,10 @@ export default function PokemonModal({
               className="modal__fav"
               active={favorite}
               onToggle={() => onToggleFavorite(pokemon.id)}
-              name={capitalize(pokemon.name)}
+              name={pokeName(pokemon.name)}
             />
             <span className="modal__id">{formatId(pokemon.id)}</span>
-            <h2 id="modal-title">{capitalize(pokemon.name)}</h2>
+            <h2 id="modal-title">{pokeName(pokemon.name)}</h2>
             <p className="modal__genus">{genus || ' '}</p>
             <div className="poke-card__types">
               {pokemon.types.map((t) => (
@@ -82,11 +90,11 @@ export default function PokemonModal({
               ))}
             </div>
             <img
-              className="modal__img"
-              src={pokemon.image}
-              alt={capitalize(pokemon.name)}
-              width="220"
-              height="220"
+              className="modal__img pixelated"
+              src={pokemon.sprite ?? pokemon.image}
+              alt={pokeName(pokemon.name)}
+              width="192"
+              height="192"
             />
             <button
               type="button"
@@ -109,7 +117,15 @@ export default function PokemonModal({
           </header>
 
           <div className="modal__body">
-            {description && <p className="modal__desc">{description}</p>}
+            {description && (
+              <p
+                className={`modal__desc ${typed.done ? 'modal__desc--done' : ''}`}
+                onClick={typed.skip}
+              >
+                <span className="visually-hidden">{description}</span>
+                <span aria-hidden="true">{typed.shown}</span>
+              </p>
+            )}
 
             <dl className="modal__facts">
               <div>

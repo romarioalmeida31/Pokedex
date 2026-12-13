@@ -4,7 +4,7 @@ import PokemonModal from './components/PokemonModal';
 import WhoIsThat from './components/WhoIsThat';
 import { useFavorites } from './hooks/useFavorites';
 import { usePokemonList } from './hooks/usePokemon';
-import { TYPES } from './utils/types';
+import { TYPES, pokeName } from './utils/types';
 
 const viewFromHash = () => (location.hash === '#jogo' ? 'game' : 'dex');
 
@@ -34,7 +34,9 @@ export default function App() {
       if (!term) return true;
       // número exato (ex.: "25", "#025") ou parte do nome
       if (/^\d+$/.test(term)) return p.id === Number(term);
-      return p.name.includes(term);
+      return (
+        p.name.includes(term) || pokeName(p.name).toLowerCase().includes(term)
+      );
     });
   }, [data, search, type, onlyFavorites, favorites]);
 

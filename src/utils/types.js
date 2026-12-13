@@ -63,3 +63,13 @@ export const STAT_LABELS = {
 export const formatId = (id) => `#${String(id).padStart(3, '0')}`;
 
 export const capitalize = (s) => s.charAt(0).toUpperCase() + s.slice(1);
+
+// Nomes que a PokéAPI escreve de forma técnica
+const SPECIAL_NAMES = {
+  'nidoran-f': 'Nidoran♀',
+  'nidoran-m': 'Nidoran♂',
+  farfetchd: "Farfetch'd",
+  'mr-mime': 'Mr. Mime',
+};
+
+export const pokeName = (name) => SPECIAL_NAMES[name] ?? capitalize(name);

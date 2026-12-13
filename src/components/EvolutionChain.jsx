@@ -1,5 +1,5 @@
 import { CHAIN_BY_ID } from '../data/evolutions';
-import { capitalize } from '../utils/types';
+import { pokeName } from '../utils/types';
 
 function EvoNode({ node, byId, currentId, onSelect }) {
   const p = byId.get(node.id);
@@ -15,7 +15,7 @@ function EvoNode({ node, byId, currentId, onSelect }) {
         aria-current={current ? 'true' : undefined}
       >
         <img src={p?.sprite} alt="" width="72" height="72" />
-        <span>{p ? capitalize(p.name) : `#${node.id}`}</span>
+        <span>{p ? pokeName(p.name) : `#${node.id}`}</span>
       </button>
 
       {node.next.length > 0 && (

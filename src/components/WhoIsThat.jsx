@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { capitalize, formatId, typeStyle } from '../utils/types';
+import { pokeName, formatId, typeStyle } from '../utils/types';
 
 const OPTIONS = 4;
 const RECENT = 30; // não repete os últimos N Pokémon sorteados
@@ -108,17 +108,17 @@ export default function WhoIsThat({ pokemon }) {
       >
         <img
           key={target.id}
-          className="quiz__img"
-          src={target.image}
-          alt={answered ? capitalize(target.name) : 'Pokémon misterioso'}
-          width="240"
-          height="240"
+          className="quiz__img pixelated"
+          src={target.sprite ?? target.image}
+          alt={answered ? pokeName(target.name) : 'Pokémon misterioso'}
+          width="288"
+          height="288"
           draggable="false"
         />
         {answered && (
           <p className="quiz__reveal" role="status">
             {correct ? 'Acertou! ' : 'Errou! '}É o{' '}
-            <strong>{capitalize(target.name)}</strong> {formatId(target.id)}
+            <strong>{pokeName(target.name)}</strong> {formatId(target.id)}
           </p>
         )}
       </div>
@@ -136,7 +136,7 @@ export default function WhoIsThat({ pokemon }) {
               onClick={() => answer(p.id)}
               disabled={answered}
             >
-              <kbd>{i + 1}</kbd> {capitalize(p.name)}
+              <kbd>{i + 1}</kbd> {pokeName(p.name)}
             </button>
           );
         })}

@@ -1,6 +1,6 @@
 import FavoriteButton from './FavoriteButton';
 import TypeBadge from './TypeBadge';
-import { capitalize, formatId, typeStyle } from '../utils/types';
+import { pokeName, formatId, typeStyle } from '../utils/types';
 
 export default function PokemonCard({
   pokemon,
@@ -8,7 +8,7 @@ export default function PokemonCard({
   favorite,
   onToggleFavorite,
 }) {
-  const { id, name, types, image } = pokemon;
+  const { id, name, types, sprite, image } = pokemon;
 
   return (
     <div className="poke-card-wrap">
@@ -17,18 +17,18 @@ export default function PokemonCard({
         className="poke-card"
         style={typeStyle(types[0])}
         onClick={() => onSelect(pokemon)}
-        aria-label={`Ver detalhes de ${capitalize(name)}`}
+        aria-label={`Ver detalhes de ${pokeName(name)}`}
       >
         <span className="poke-card__id">{formatId(id)}</span>
         <img
-          className="poke-card__img"
-          src={image}
+          className="poke-card__img pixelated"
+          src={sprite ?? image}
           alt=""
           loading="lazy"
-          width="160"
-          height="160"
+          width="96"
+          height="96"
         />
-        <span className="poke-card__name">{capitalize(name)}</span>
+        <span className="poke-card__name">{pokeName(name)}</span>
         <span className="poke-card__types">
           {types.map((t) => (
             <TypeBadge key={t} type={t} />
@@ -39,7 +39,7 @@ export default function PokemonCard({
         className="poke-card__fav"
         active={favorite}
         onToggle={() => onToggleFavorite(id)}
-        name={capitalize(name)}
+        name={pokeName(name)}
       />
     </div>
   );

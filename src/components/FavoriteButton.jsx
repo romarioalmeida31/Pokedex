@@ -10,8 +10,8 @@ export default function FavoriteButton({ active, onToggle, name, className }) {
       }
       title={active ? 'Remover dos favoritos' : 'Favoritar'}
     >
-      <svg viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M12 21s-7.5-4.6-9.6-9.4C.9 8 3.1 4 7 4c2.2 0 3.6 1.2 5 3 1.4-1.8 2.8-3 5-3 3.9 0 6.1 4 4.6 7.6C19.5 16.4 12 21 12 21z" />
+      <svg viewBox="0 0 7 6" aria-hidden="true" shapeRendering="crispEdges">
+        <path d="M1 0h2v1H1zM4 0h2v1H4zM0 1h7v2H0zM1 3h5v1H1zM2 4h3v1H2zM3 5h1v1H3z" />
       </svg>
     </button>
   );
