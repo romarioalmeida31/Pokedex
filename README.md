@@ -141,9 +141,11 @@ docs/screenshots/            # imagens usadas neste README
 
 ## Publicar
 
-`npm run build` gera um site estático em `dist/`, que pode ser publicado em qualquer hospedagem de sites estáticos (Vercel, Netlify, Cloudflare Pages, GitHub Pages…). Como o app usa só `#` na URL, não é preciso configurar redirecionamentos.
+Versão publicada: **https://romarioalmeida31.github.io/Pokedex/**
 
-No GitHub Pages o site fica num subcaminho (`https://<usuário>.github.io/Pokedex/`). Nesse caso, adicione `base: '/Pokedex/'` em `vite.config.js` antes do build.
+`npm run build` gera um site estático em `dist/`, que pode ser publicado em qualquer hospedagem de sites estáticos (GitHub Pages, Vercel, Netlify, Cloudflare Pages…). O build usa caminhos relativos e o app só usa `#` na URL, então funciona em qualquer subcaminho sem configurar redirecionamentos.
+
+Para atualizar o GitHub Pages, publique o conteúdo de `dist/` na branch `gh-pages`.
 
 ## Histórico
 
